@@ -79,7 +79,8 @@
     <input type="file" accept=".html,text/html" onchange="loadLeistungen(this.files[0]); this.value=''">
   </details>
 
-  <h2>5 · Startseite (optional)</h2>
+  <h2 id="angebote-start">5 · Startseite (optional)</h2>
+  <div class="warn" id="vorschlagHinweis" style="display:none"></div>
   <p class="hint">Klicke auf <strong>„Aktuelle Startseite laden“</strong>. Dann erscheinen die <strong>Angebote</strong> und die Texte der Startseite zum Ändern. Wenn du nur den Haarschnitt-Preis geändert hast, lade sie trotzdem einmal und lade sie wieder herunter – der Preis steckt auch dort in den Suchmaschinen-Daten.</p>
   <button onclick="vomServer('index.html', loadIndex)">Aktuelle Startseite laden</button>
   <p class="hint">Holt die Startseite, wie sie gerade auf www.greathairday.at online ist. Hast du eben erst eine neue <code>index.html</code> hochgeladen, warte ein paar Minuten, bis sie online ist.</p>
@@ -436,6 +437,7 @@ async function loadIndex(file) {
   if (angebote) renderAngebote();
   if (!Object.keys(indexFields).length) { toast('In dieser Datei wurden keine bearbeitbaren Texte gefunden.'); indexSrc = null; return; }
   renderIndex();
+  if (vorschlagEinfuegen()) return;
   toast('Startseite geladen – unten kannst du jetzt Angebote und Texte ändern.');
 }
 function downloadIndex() {
@@ -492,6 +494,37 @@ function renderIndex() {
 }
 function renderAll() { renderPrices(); renderTexts(); renderFaq(); }
 renderAll();
+
+/* Angebot aus dem Jahresplan (moment.greathairday): …?angebot=Überschrift&text=…&von=JJJJ-MM-TT&bis=JJJJ-MM-TT
+   Lädt die Startseite und legt das Angebot dort an. Gespeichert wird erst beim Herunterladen. */
+const VORSCHLAG = (() => {
+  const p = new URLSearchParams(location.search), t = (p.get('angebot') || '').trim();
+  if (!t) return null;
+  const d = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+  return { titel: t.slice(0, 200), text: (p.get('text') || '').slice(0, 1000), von: d(p.get('von')), bis: d(p.get('bis')) };
+})();
+let vorschlagFertig = false;
+function vorschlagEinfuegen() {
+  if (!VORSCHLAG || vorschlagFertig || !angebote) return false;
+  vorschlagFertig = true;
+  const gleich = s => String(s).replace(/\s+/g, ' ').trim();
+  const da = angebote.findIndex(a => gleich(a.titel) === gleich(VORSCHLAG.titel) && a.von === VORSCHLAG.von && a.bis === VORSCHLAG.bis);
+  if (da < 0) { angebote.push(Object.assign({ bild: '', datei: '', dateitext: '' }, VORSCHLAG)); renderAngebote(); }
+  const karten = document.querySelectorAll('#angebote .angebot-card'), k = karten[da < 0 ? karten.length - 1 : da];
+  if (k) { k.style.outline = '2px solid var(--mokka)'; k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.getElementById('vorschlagHinweis').innerHTML = da < 0
+    ? '<strong>Aus dem Jahresplan eingefügt.</strong> Prüfe Text und Zeitraum, füge bei Bedarf ein Foto hinzu, dann ganz unten „index.html herunterladen“ und diese Datei hochladen.'
+    : '<strong>Dieses Angebot ist schon auf der Startseite eingetragen</strong> (mit genau diesem Zeitraum). Du musst nichts tun.';
+  toast(da < 0 ? 'Angebot aus dem Jahresplan eingefügt.' : 'Dieses Angebot ist schon eingetragen.');
+  return true;
+}
+if (VORSCHLAG) {
+  const h = document.getElementById('vorschlagHinweis');
+  h.innerHTML = '<strong>Angebot aus dem Jahresplan:</strong> „' + esc(VORSCHLAG.titel) + '“. Die Startseite wird geladen …';
+  h.style.display = 'block';
+  if (location.protocol === 'file:') h.innerHTML += ' Hier bitte „oder Datei vom Computer wählen“ nutzen.';
+  else vomServer('index.html', loadIndex);
+}
 </script>
 </body>
 </html>
