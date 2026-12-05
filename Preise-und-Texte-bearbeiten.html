@@ -508,14 +508,23 @@ function vorschlagEinfuegen() {
   if (!VORSCHLAG || vorschlagFertig || !angebote) return false;
   vorschlagFertig = true;
   const gleich = s => String(s).replace(/\s+/g, ' ').trim();
-  const da = angebote.findIndex(a => gleich(a.titel) === gleich(VORSCHLAG.titel) && a.von === VORSCHLAG.von && a.bis === VORSCHLAG.bis);
-  if (da < 0) { angebote.push(Object.assign({ bild: '', datei: '', dateitext: '' }, VORSCHLAG)); renderAngebote(); }
-  const karten = document.querySelectorAll('#angebote .angebot-card'), k = karten[da < 0 ? karten.length - 1 : da];
+  let da = angebote.findIndex(a => gleich(a.titel) === gleich(VORSCHLAG.titel) && gleich(a.text) === gleich(VORSCHLAG.text) && a.von === VORSCHLAG.von && a.bis === VORSCHLAG.bis);
+  let art = da < 0 ? 'neu' : 'gleich';
+  // Gleicher Zeitraum, aber geänderter Text (auch wenn das Angebot schon läuft): bestehendes Angebot überschreiben, Foto/PDF bleiben
+  if (da < 0) {
+    da = angebote.findIndex(a => a.von === VORSCHLAG.von && a.bis === VORSCHLAG.bis);
+    if (da >= 0) { angebote[da].titel = VORSCHLAG.titel; angebote[da].text = VORSCHLAG.text; art = 'geaendert'; }
+  }
+  if (art === 'neu') { angebote.push(Object.assign({ bild: '', datei: '', dateitext: '' }, VORSCHLAG)); da = angebote.length - 1; }
+  if (art !== 'gleich') renderAngebote();
+  const k = document.querySelectorAll('#angebote .angebot-card')[da];
   if (k) { k.style.outline = '2px solid var(--mokka)'; k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  document.getElementById('vorschlagHinweis').innerHTML = da < 0
-    ? '<strong>Aus dem Jahresplan eingefügt.</strong> Prüfe Text und Zeitraum, füge bei Bedarf ein Foto hinzu, dann ganz unten „index.html herunterladen“ und diese Datei hochladen.'
-    : '<strong>Dieses Angebot ist schon auf der Startseite eingetragen</strong> (mit genau diesem Zeitraum). Du musst nichts tun.';
-  toast(da < 0 ? 'Angebot aus dem Jahresplan eingefügt.' : 'Dieses Angebot ist schon eingetragen.');
+  document.getElementById('vorschlagHinweis').innerHTML = {
+    neu: '<strong>Aus dem Jahresplan eingefügt.</strong> Prüfe Text und Zeitraum, füge bei Bedarf ein Foto hinzu, dann ganz unten „index.html herunterladen“ und diese Datei hochladen.',
+    geaendert: '<strong>Text des bestehenden Angebots aktualisiert.</strong> Foto und PDF sind geblieben – bei Bedarf hier „Foto entfernen“ und das neue Bild wählen. Dann ganz unten „index.html herunterladen“ und diese Datei hochladen.',
+    gleich: '<strong>Dieses Angebot ist schon auf der Startseite eingetragen</strong> (mit genau diesem Text und Zeitraum). Du musst nichts tun.',
+  }[art];
+  toast({ neu: 'Angebot aus dem Jahresplan eingefügt.', geaendert: 'Text des Angebots aktualisiert.', gleich: 'Dieses Angebot ist schon eingetragen.' }[art]);
   return true;
 }
 if (VORSCHLAG) {
