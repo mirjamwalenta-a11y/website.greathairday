@@ -571,15 +571,12 @@
     }
     .team-card:hover { border-color: var(--leinen); }
     .team-avatar {
-      width: 70px; height: 70px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--mokka), #a38d62);
+      display: block;
+      width: 140px; height: 140px; border-radius: 50%;
+      object-fit: cover;
       margin: 0 auto 1.2rem;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--white);
-      text-shadow: 0 1px 3px rgba(26,26,24,0.55);
+      background: var(--mokka);
+      border: 2px solid rgba(255,255,255,0.08);
     }
     .team-card h3 {
       font-family: var(--font-display);
@@ -1045,24 +1042,24 @@
       <p style="max-width:520px; color:#8a8a80; margin-bottom:0.5rem;" data-edit="team_intro">So arbeitet unser Team.</p>
       <div class="team-grid">
         <div class="team-card fade-in">
-          <div class="team-avatar">M</div>
+          <img src="bilder/team-mirjam.webp" alt="Mirjam Walenta" class="team-avatar" width="320" height="320" loading="lazy" decoding="async">
           <h3>Mirjam Walenta</h3>
           <p class="role">Inhaberin & Meisterin</p>
         </div>
         <div class="team-card fade-in">
-          <div class="team-avatar">Mz</div>
+          <img src="bilder/team-mazen.webp" alt="Mazen" class="team-avatar" width="320" height="320" loading="lazy" decoding="async">
           <h3>Mazen</h3>
           <p class="role">Friseurmeister · 10 Jahre</p>
           <p data-edit="team_mazen">Zehn Jahre am Stuhl – man merkt es beim ersten Schnitt.</p>
         </div>
         <div class="team-card fade-in">
-          <div class="team-avatar">A</div>
+          <img src="bilder/team-alina.webp" alt="Alina" class="team-avatar" width="320" height="320" loading="lazy" decoding="async">
           <h3>Alina</h3>
           <p class="role">Topstylistin &amp; Make-up Artistin · 4 Jahre</p>
           <p data-edit="team_alina">Hat ein Gespür dafür, was zu wem passt – und den Mut, auch mal etwas Neues zu wagen.</p>
         </div>
         <div class="team-card fade-in">
-          <div class="team-avatar">H</div>
+          <img src="bilder/team-hassan.webp" alt="Hassan" class="team-avatar" width="320" height="320" loading="lazy" decoding="async">
           <h3>Hassan</h3>
           <p class="role">Topstylist · 3 Jahre</p>
           <p data-edit="team_hassan">Lässt sich Zeit, auch wenn viel los ist, und arbeitet gründlich.</p>
